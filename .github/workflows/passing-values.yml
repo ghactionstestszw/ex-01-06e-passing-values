@@ -13,17 +13,26 @@ jobs:
       - name: Get color
         run: echo "The selected color is $COLOR"
         env:
-          COLOR: ${{ steps.Set color.outputs.SELECTED_COLOR }}
+          COLOR: ${{ steps.color-selector.outputs.SELECTED_COLOR }}
 
   producer:
     runs-on: ubuntu-latest
     outputs:
       SENTENCE: ${{ steps.sentence_maker.outputs.SENTENCE }}
+      LINES: ${{ steps.sentence_maker.outputs.LINES }}
     steps:
       - name: Make a sentence
         id: sentence_maker
         run: |
           echo "SENTENCE=Alice has a cat named Fluffy" >> "$GITHUB_OUTPUT"
+          {
+            echo "LINES<<EOF_LINES"
+            printf 'one
+two
+three
+'
+            echo "EOF_LINES"
+          } >> "$GITHUB_OUTPUT"
 
   consumer:
     needs: [producer]
@@ -32,8 +41,10 @@ jobs:
       - name: Print the message
         env:
           MESSAGE: ${{ needs.producer.outputs.SENTENCE }}
+          LINES: ${{ needs.producer.outputs.LINES }}
         run: |
           echo "$MESSAGE"
+          echo "$LINES"
 
   job_1:
     name: Add 3 and 7
@@ -42,6 +53,7 @@ jobs:
       - shell: bash
         run: |
           expr 3 + 7 > result.txt
+          exit 1
       - uses: actions/upload-artifact@v7
         with:
           name: sum
