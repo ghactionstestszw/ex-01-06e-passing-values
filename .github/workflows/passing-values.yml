@@ -1,0 +1,61 @@
+name: passing job values
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pass_in_one_job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set color
+        id: color-selector
+        run: echo "SELECTED_COLOR=green" >> "$GITHUB_OUTPUT"
+      - name: Get color
+        run: echo "The selected color is $COLOR"
+        env:
+          COLOR: ${{ steps.color-selector.outputs.SELECTED_COLOR }}
+
+  producer:
+    runs-on: ubuntu-latest
+    outputs:
+      SENTENCE: ${{ steps.sentence_maker.outputs.SENTENCE }}
+    steps:
+      - name: Make a sentence
+        id: sentence_maker
+        run: |
+          echo "SENTENCE=Alice has a cat named Fluffy" >> "$GITHUB_OUTPUT"
+
+  consumer:
+    needs: [producer]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the message
+        env:
+          MESSAGE: ${{ needs.producer.outputs.SENTENCE }}
+        run: |
+          echo "$MESSAGE"
+
+  job_1:
+    name: Add 3 and 7
+    runs-on: ubuntu-latest
+    steps:
+      - shell: bash
+        run: |
+          expr 3 + 7 > result.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sum
+          path: result.txt
+
+  job_2:
+    name: Multiply by 9
+    needs: job_1
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: sum
+      - shell: bash
+        run: |
+          value=$(cat result.txt)
+          echo "Result: $(expr "$value" \* 9)"
