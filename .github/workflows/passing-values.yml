@@ -13,7 +13,7 @@ jobs:
       - name: Get color
         run: echo "The selected color is $COLOR"
         env:
-          COLOR: ${{ steps.color-selector.outputs.SELECTED_COLOR }}
+          COLOR: ${{ steps.Set color.outputs.SELECTED_COLOR }}
 
   producer:
     runs-on: ubuntu-latest
