@@ -27,10 +27,9 @@ jobs:
           echo "SENTENCE=Alice has a cat named Fluffy" >> "$GITHUB_OUTPUT"
           {
             echo "LINES<<EOF_LINES"
-            printf 'one
-two
-three
-'
+            echo "one"
+            echo "two"
+            echo "three"
             echo "EOF_LINES"
           } >> "$GITHUB_OUTPUT"
 
